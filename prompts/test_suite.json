@@ -1,0 +1,11 @@
+[
+  {"id": "qa_1", "category": "factual_qa", "prompt": "What is the capital of Japan?"},
+  {"id": "qa_2", "category": "factual_qa", "prompt": "Who wrote the play Hamlet?"},
+  {"id": "qa_3", "category": "factual_qa", "prompt": "What year did India gain independence?"},
+
+  {"id": "sum_1", "category": "summarization", "prompt": "Summarize in 2 sentences: The Industrial Revolution began in Britain in the late 18th century and transformed manufacturing through mechanization, leading to urbanization, new labor systems, and significant social change across Europe and eventually the world."},
+  {"id": "sum_2", "category": "summarization", "prompt": "Summarize in 2 sentences: Photosynthesis is the process by which plants convert light energy into chemical energy, using carbon dioxide and water to produce glucose and oxygen, forming the foundation of most food chains on Earth."},
+
+  {"id": "extract_1", "category": "structured_extraction", "prompt": "Extract the person's name, age, and city from this text as JSON: 'Anbu is a 23-year-old engineer living in Chennai.'"},
+  {"id": "extract_2", "category": "structured_extraction", "prompt": "Extract the product name, price, and currency from this text as JSON: 'The new iPhone 17 is priced at $999.'"}
+]
