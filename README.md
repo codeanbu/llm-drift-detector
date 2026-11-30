@@ -24,7 +24,7 @@ A drift verdict flags a response difference for review. Model output can vary be
 
 ## Read the results
 
-**Drift rate** is flagged comparisons divided by scored comparisons. **Scored comparisons** shows how much of the run received a verdict. **Overview** shows outcomes, change categories, and median response time by comparison model. Open **Review responses** to filter by outcome or model and inspect the exact prompt, both answers, and the verdict explanation.
+**Drift rate** is flagged comparisons divided by scored comparisons. **Scored comparisons** shows how much of the run received a verdict. **Overview** shows outcomes, change categories, and median response time by comparison model. **Model responses** opens first and shows the exact prompt, both generated answers, and the verdict explanation. Filter by prompt, outcome, or model.
 
 ## Evaluation and request usage
 

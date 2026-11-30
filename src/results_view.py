@@ -40,6 +40,20 @@ def review_priority(result):
 
 
 def render_comparison(result, saved_baseline):
+    labels = ("Saved response", "Current response") if saved_baseline else ("Baseline", "Comparison")
+    for column, label, output in zip(st.columns(2), labels, (result["output_a"], result["output_b"])):
+        with column:
+            st.markdown(f"**{label}**")
+            st.caption(output["model"])
+            if output.get("error"):
+                st.error(output["error"])
+            else:
+                tokens = output.get("total_tokens")
+                usage = f"{tokens:,} total tokens" if isinstance(tokens, int) else "Token usage unavailable"
+                st.caption(f"{output['latency_seconds']:.2f} s response time · {usage}")
+                st.write(output["text"])
+
+    st.markdown("**Drift verdict**")
     drift = result["drift"]
     status = outcome(result)
     explanation = f"**{category_label(result)}** · {drift.get('explanation', '')}"
@@ -57,19 +71,6 @@ def render_comparison(result, saved_baseline):
         st.caption(f"Evaluated by {drift['judge_model']} after {drift['fallback_from']} failed.")
     elif drift.get("judge_model"):
         st.caption(f"Evaluated by {drift['judge_model']}.")
-
-    labels = ("Saved response", "Current response") if saved_baseline else ("Baseline", "Comparison")
-    for column, label, output in zip(st.columns(2), labels, (result["output_a"], result["output_b"])):
-        with column:
-            st.markdown(f"**{label}**")
-            st.caption(output["model"])
-            if output.get("error"):
-                st.error(output["error"])
-            else:
-                tokens = output.get("total_tokens")
-                usage = f"{tokens:,} total tokens" if isinstance(tokens, int) else "Token usage unavailable"
-                st.caption(f"{output['latency_seconds']:.2f} s response time · {usage}")
-                st.write(output["text"])
 
 
 def render_results(results, *, key, saved_baseline=False):
@@ -110,9 +111,9 @@ def render_results(results, *, key, saved_baseline=False):
 
     if unscored:
         st.warning(f"{unscored} comparison(s) had no verdict and are excluded from the drift rate. "
-                   "Select Unscored in the review filters to see the errors.")
+                   "Select Unscored under Model responses to see the errors.")
 
-    overview, review = st.tabs(["Overview", "Review responses"])
+    review, overview = st.tabs(["Model responses", "Overview"])
     with overview:
         left, right = st.columns(2)
         with left:
@@ -146,22 +147,28 @@ def render_results(results, *, key, saved_baseline=False):
                    f"Identical responses skipped {skipped} judge call(s).")
 
     with review:
+        prompts = list(dict.fromkeys(result["prompt"] for result in results))
+        prompt = None
+        if len(prompts) > 1:
+            prompt = st.selectbox("Prompt", [None, *prompts], key=f"{key}_prompt",
+                                  format_func=lambda value: "All prompts" if value is None else value)
         filter_col, model_col = st.columns(2)
         status = filter_col.selectbox("Outcome", ("All outcomes", *OUTCOMES), key=f"{key}_outcome")
         models = rows["Model"].unique().tolist()
         model = model_col.selectbox("Comparison model", ["All models", *models], key=f"{key}_model")
         visible = [
             result for result in sorted(results, key=review_priority)
-            if (status == "All outcomes" or outcome(result) == status)
+            if (prompt is None or result["prompt"] == prompt)
+            and (status == "All outcomes" or outcome(result) == status)
             and (model == "All models" or result["output_b"]["model"] == model)
         ]
         st.caption(f"Showing {len(visible)} of {total} comparisons")
-        for result in visible:
+        for index, result in enumerate(visible):
             prompt_preview = " ".join(result["prompt"].split())
             if len(prompt_preview) > 68:
                 prompt_preview = prompt_preview[:67] + "…"
             label = f"{outcome(result)} · {result['output_b']['model']} · {prompt_preview}"
-            with st.expander(label, expanded=len(visible) == 1):
+            with st.expander(label, expanded=index == 0):
                 st.markdown("**Prompt**")
                 st.text(result["prompt"])
                 render_comparison(result, saved_baseline)
